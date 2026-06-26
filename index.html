@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Chumma - Query</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#09090b;
+  --s1:#111113;
+  --s2:#18181b;
+  --s3:#27272a;
+  --b1:#3f3f46;
+  --b2:#52525b;
+  --t1:#fafafa;
+  --t2:#a1a1aa;
+  --t3:#52525b;
+  --amber:#f59e0b;
+  --amber2:#fbbf24;
+  --amber-dim:rgba(245,158,11,0.12);
+  --amber-glow:rgba(245,158,11,0.2);
+  --green:#22c55e;
+  --red:#ef4444;
+  --cyan:#06b6d4;
+  --mono:'JetBrains Mono',monospace;
+}
+
+html,body{height:100%;overflow:hidden;}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--t1);
+  display:flex;
+  font-size:14px;
+  line-height:1.5;
+  position:relative;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 70% 10%, rgba(245,158,11,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 10% 80%, rgba(245,158,11,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 40% at 50% 50%, rgba(39,39,42,0.3) 0%, transparent 100%);
+  pointer-events:none;
+  z-index:0;
+  animation:meshshift 12s ease-in-out infinite alternate;
+}
+
+@keyframes meshshift{
+  0%  {background-position:0% 0%,100% 100%,50% 50%;}
+  100%{background-position:100% 50%,0% 50%,60% 40%;}
+}
+
+.sb{
+  width:272px;flex-shrink:0;
+  background:rgba(17,17,19,0.9);
+  border-right:1px solid var(--s3);
+  display:flex;flex-direction:column;
+  height:100vh;overflow-y:auto;
+  position:relative;z-index:10;
+  backdrop-filter:blur(20px);
+}
+
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--s3);}
+.logo-row{display:flex;align-items:center;gap:10px;}
+.logo-gem{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--amber),#d97706);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;color:#000;letter-spacing:-1px;
+  box-shadow:0 0 0 1px rgba(245,158,11,0.3),0 4px 12px rgba(245,158,11,0.2);
+}
+.logo-name{font-size:15px;font-weight:600;color:var(--t1);letter-spacing:-0.3px;}
+.logo-tag{font-size:11px;color:var(--t3);margin-top:3px;margin-left:42px;}
+.sb-sec{padding:14px 20px;border-bottom:1px solid var(--s3);}
+.sb-lbl{font-size:10px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--t3);margin-bottom:10px;}
+.f{margin-bottom:9px;}
+.f-lbl{display:block;font-size:11px;font-weight:500;color:var(--t2);margin-bottom:5px;}
+.f input,.f select{
+  width:100%;background:var(--s2);border:1px solid var(--s3);border-radius:7px;
+  padding:8px 10px;color:var(--t1);font-size:12.5px;font-family:'Inter',sans-serif;
+  outline:none;transition:border-color 0.15s,box-shadow 0.15s;-webkit-appearance:none;
+}
+.f select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;padding-right:26px;
+}
+.f input:focus,.f select:focus{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber-dim);}
+.f select option{background:var(--s2);}
+.seg{display:flex;background:var(--s2);border:1px solid var(--s3);border-radius:7px;padding:2px;margin-bottom:11px;}
+.seg-b{flex:1;padding:6px 8px;background:transparent;border:none;border-radius:5px;color:var(--t3);font-size:12px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.15s;}
+.seg-b.on{background:var(--s3);color:var(--t1);}
+.btn-conn{
+  width:100%;padding:9px 14px;background:var(--amber);border:none;border-radius:7px;
+  color:#000;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;
+  transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn-conn:hover{background:var(--amber2);}
+.btn-conn:active{transform:scale(0.98);}
+.btn-conn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.btn-ghost{width:100%;padding:7px 12px;background:transparent;border:1px solid var(--s3);border-radius:7px;color:var(--t2);font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.15s;margin-top:6px;}
+.btn-ghost:hover{border-color:var(--b1);color:var(--t1);}
+.conn-pill{display:none;align-items:center;gap:7px;padding:7px 10px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.18);border-radius:6px;margin-bottom:9px;font-size:11px;font-weight:500;color:var(--green);}
+.conn-pill.on{display:flex;}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;animation:liveblink 2s ease infinite;}
+@keyframes liveblink{0%,100%{opacity:1}50%{opacity:0.3}}
+.tbl-cloud{display:none;flex-wrap:wrap;gap:4px;margin-bottom:10px;}
+.tbl-cloud.on{display:flex;}
+.tbl-chip{padding:2px 7px;background:var(--amber-dim);border:1px solid rgba(245,158,11,0.18);border-radius:4px;font-size:10px;font-family:var(--mono);color:var(--amber2);}
+.chk-row{display:flex;gap:12px;margin-bottom:9px;}
+.chk-lbl{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);cursor:pointer;}
+.chk-lbl input{accent-color:var(--amber);}
+.exp-btn{width:100%;background:var(--s2);border:1px solid var(--s3);border-radius:6px;padding:7px 10px;color:var(--t3);font-size:11px;font-family:'Inter',sans-serif;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;transition:color 0.15s;margin-bottom:3px;}
+.exp-btn:hover{color:var(--t2);}
+.exp-btn.on{border-color:var(--b1);color:var(--t1);border-bottom-left-radius:0;border-bottom-right-radius:0;}
+.exp-body{display:none;background:#050505;border:1px solid var(--b1);border-top:none;border-radius:0 0 6px 6px;padding:11px;margin-bottom:3px;}
+.exp-body.on{display:block;}
+.exp-body pre{font-family:var(--mono);font-size:10.5px;color:#86efac;line-height:1.7;overflow-x:auto;white-space:pre-wrap;}
+.exp-body p{font-size:11px;color:var(--t2);line-height:1.6;margin-bottom:5px;}
+.exp-body strong{color:var(--t1);}
+.sb-foot{padding:14px 20px;margin-top:auto;border-top:1px solid var(--s3);font-size:10.5px;color:var(--t3);text-align:center;line-height:1.9;}
+.sb-foot a{color:var(--amber);text-decoration:none;}
+.sb-foot a:hover{text-decoration:underline;}
+.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;min-width:0;position:relative;z-index:1;}
+.tb{height:54px;padding:0 24px;border-bottom:1px solid var(--s3);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:rgba(9,9,11,0.85);backdrop-filter:blur(12px);position:relative;}
+.tb-status{font-size:12.5px;color:var(--t2);}
+.tb-status strong{color:var(--t1);font-weight:600;}
+.tb-actions{display:flex;align-items:center;gap:4px;}
+.tb-btn{padding:5px 11px;background:transparent;border:1px solid var(--s3);border-radius:5px;color:var(--t3);font-size:11px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.15s;}
+.tb-btn:hover{border-color:var(--b1);color:var(--t1);}
+.lang-pill{padding:3px 9px;background:var(--amber-dim);border:1px solid rgba(245,158,11,0.2);border-radius:20px;font-size:10px;font-weight:600;color:var(--amber);letter-spacing:0.3px;display:none;}
+.lang-pill.on{display:block;}
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 40px;text-align:center;}
+.welcome-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--amber-dim);border:1px solid rgba(245,158,11,0.2);border-radius:20px;font-size:11px;font-weight:600;color:var(--amber);margin-bottom:20px;letter-spacing:0.3px;}
+.welcome-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);animation:liveblink 2s infinite;}
+.welcome h1{font-size:40px;font-weight:700;letter-spacing:-1.5px;line-height:1.15;color:var(--t1);margin-bottom:12px;}
+.welcome h1 em{font-style:normal;background:linear-gradient(135deg,var(--amber),var(--amber2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.welcome-desc{font-size:14px;color:var(--t2);max-width:400px;line-height:1.7;margin-bottom:36px;}
+.lang-showcase{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:36px;max-width:600px;}
+.lang-ex{padding:6px 14px;background:var(--s2);border:1px solid var(--s3);border-radius:20px;font-size:12px;color:var(--t2);transition:all 0.2s;cursor:default;}
+.lang-ex:hover{border-color:var(--amber);color:var(--t1);}
+.steps-row{display:flex;gap:1px;background:var(--s3);border-radius:10px;overflow:hidden;width:100%;max-width:560px;}
+.step-card{background:var(--s1);flex:1;padding:16px 18px;text-align:left;}
+.step-n{font-size:10px;font-weight:700;color:var(--amber);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:5px;}
+.step-t{font-size:12px;color:var(--t2);line-height:1.5;}
+.chat{flex:1;overflow-y:auto;padding:20px 24px;display:none;flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.chat.on{display:flex;}
+.msg-wrap{display:flex;flex-direction:column;animation:msgup 0.2s ease;}
+@keyframes msgup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-u{align-self:flex-end;max-width:64%;background:linear-gradient(135deg,var(--amber),#d97706);color:#000;padding:10px 16px;border-radius:14px 14px 3px 14px;font-size:13px;line-height:1.5;font-weight:500;}
+.msg-a{align-self:flex-start;max-width:84%;}
+.msg-a-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.ai-name{font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--t3);}
+.badge{padding:2px 7px;border-radius:3px;font-size:10px;font-weight:600;letter-spacing:0.2px;}
+.badge-live{background:rgba(34,197,94,0.1);color:var(--green);border:1px solid rgba(34,197,94,0.2);}
+.badge-cache{background:rgba(6,182,212,0.1);color:var(--cyan);border:1px solid rgba(6,182,212,0.2);}
+.badge-short{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,0.2);}
+.refresh-btn{font-size:10px;color:var(--amber);background:none;border:none;font-family:'Inter',sans-serif;cursor:pointer;padding:0;}
+.refresh-btn:hover{text-decoration:underline;}
+.msg-a-body{background:rgba(24,24,27,0.8);border:1px solid var(--s3);border-left:2px solid var(--amber);border-radius:0 10px 10px 10px;padding:13px 16px;font-size:13px;line-height:1.6;color:var(--t1);backdrop-filter:blur(8px);}
+.msg-err .msg-a-body{border-left-color:var(--red);color:#fca5a5;}
+.sql-wrap{margin-top:10px;background:#020202;border:1px solid #1c1c1e;border-radius:7px;overflow:hidden;display:none;}
+.sql-wrap.show{display:block;}
+.sql-top{display:flex;align-items:center;justify-content:space-between;padding:5px 10px;border-bottom:1px solid #1c1c1e;}
+.sql-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:11px;color:var(--t3);background:none;border:none;font-family:'Inter',sans-serif;cursor:pointer;padding:0;transition:color 0.15s;}
+.sql-toggle:hover{color:var(--amber);}
+.sql-toggle svg{transition:transform 0.2s;}
+.sql-toggle.open svg{transform:rotate(180deg);}
+.sql-lang{font-size:10px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:var(--t3);}
+.copy-btn{font-size:10px;color:var(--t3);background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;padding:2px 6px;border-radius:3px;transition:all 0.15s;}
+.copy-btn:hover{background:var(--s3);color:var(--t1);}
+.sql-code{padding:10px 12px;font-family:var(--mono);font-size:11.5px;color:#cbd5e1;line-height:1.7;overflow-x:auto;white-space:pre;}
+.kw{color:#c084fc;font-weight:500;}.str{color:#86efac;}.num{color:var(--amber2);}
+.typing{align-self:flex-start;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(24,24,27,0.8);border:1px solid var(--s3);border-left:2px solid var(--amber);border-radius:0 10px 10px 10px;backdrop-filter:blur(8px);}
+.t-dots{display:flex;gap:4px;}
+.t-dots span{width:5px;height:5px;border-radius:50%;background:var(--amber);animation:tdot 1.2s infinite;}
+.t-dots span:nth-child(2){animation-delay:0.2s;}
+.t-dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.t-txt{font-size:12px;color:var(--t3);}
+.h-divider{display:flex;align-items:center;gap:10px;font-size:9px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--t3);}
+.h-divider::before,.h-divider::after{content:'';flex:1;height:1px;background:var(--s3);}
+.input-zone{padding:12px 24px 16px;border-top:1px solid var(--s3);background:rgba(9,9,11,0.85);backdrop-filter:blur(12px);display:none;}
+.input-zone.on{display:block;}
+.input-wrap{display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--s3);border-radius:10px;padding:4px 4px 4px 14px;transition:border-color 0.15s,box-shadow 0.15s;}
+.input-wrap:focus-within{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber-dim);}
+.q-input{flex:1;background:transparent;border:none;outline:none;color:var(--t1);font-size:13px;font-family:'Inter',sans-serif;padding:8px 0;}
+.q-input::placeholder{color:var(--t3);}
+.send{width:36px;height:36px;background:var(--amber);border:none;border-radius:7px;color:#000;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;}
+.send:hover{background:var(--amber2);}
+.send:disabled{opacity:0.35;cursor:not-allowed;}
+.input-hint{margin-top:6px;font-size:10.5px;color:var(--t3);text-align:center;}
+.panel{display:none;position:fixed;top:0;right:0;width:340px;height:100vh;background:rgba(17,17,19,0.95);border-left:1px solid var(--s3);z-index:100;flex-direction:column;backdrop-filter:blur(16px);animation:slidein 0.2s ease;}
+@keyframes slidein{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.panel.on{display:flex;}
+.panel-head{padding:15px 18px;border-bottom:1px solid var(--s3);display:flex;align-items:center;justify-content:space-between;}
+.panel-head h3{font-size:13px;font-weight:600;}
+.panel-x{width:24px;height:24px;background:none;border:none;color:var(--t3);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:4px;transition:all 0.15s;}
+.panel-x:hover{background:var(--s2);color:var(--t1);}
+.panel-body{flex:1;overflow-y:auto;padding:10px;}
+.h-item{padding:9px 11px;background:var(--s2);border:1px solid var(--s3);border-radius:6px;margin-bottom:5px;cursor:pointer;transition:border-color 0.15s;}
+.h-item:hover{border-color:var(--b1);}
+.h-time{font-size:9.5px;color:var(--t3);margin-bottom:3px;}
+.h-q{font-size:12px;font-weight:500;margin-bottom:3px;color:var(--t1);}
+.h-a{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.panel-empty{text-align:center;color:var(--t3);font-size:12px;padding:40px 20px;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-bg.on{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--s3);border-radius:12px;width:440px;max-width:92vw;max-height:82vh;overflow-y:auto;}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--s3);display:flex;align-items:center;justify-content:space-between;}
+.modal-head h3{font-size:14px;font-weight:600;}
+.modal-body{padding:20px;}
+.sg{margin-bottom:20px;}
+.sg-title{font-size:9.5px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--t3);padding-bottom:8px;border-bottom:1px solid var(--s3);margin-bottom:12px;}
+.sr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sr-info{flex:1;}
+.sr-lbl{font-size:13px;font-weight:500;margin-bottom:2px;}
+.sr-desc{font-size:11px;color:var(--t3);}
+.tog{position:relative;width:34px;height:19px;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-track{position:absolute;inset:0;background:var(--s3);border-radius:9px;cursor:pointer;transition:background 0.2s;}
+.tog input:checked~.tog-track{background:var(--amber);}
+.tog-thumb{position:absolute;width:13px;height:13px;background:#000;border-radius:50%;top:3px;left:3px;pointer-events:none;transition:transform 0.2s;}
+.tog input:checked~.tog-thumb{transform:translateX(15px);}
+.n-row{display:flex;align-items:center;gap:6px;}
+.n-in{width:72px;background:var(--s2);border:1px solid var(--s3);border-radius:5px;padding:5px 8px;color:var(--t1);font-size:12px;text-align:center;outline:none;font-family:'Inter',sans-serif;}
+.n-in:focus{border-color:var(--amber);}
+.n-unit{font-size:11px;color:var(--t3);}
+.kw-area{width:100%;background:var(--s2);border:1px solid var(--s3);border-radius:6px;padding:8px 10px;color:var(--t1);font-size:11.5px;font-family:var(--mono);outline:none;resize:vertical;min-height:60px;line-height:1.6;}
+.kw-area:focus{border-color:var(--amber);}
+.stats-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--s3);border-radius:7px;overflow:hidden;margin-bottom:9px;}
+.stat-c{background:var(--s2);padding:12px;text-align:center;}
+.stat-n{font-size:20px;font-weight:700;margin-bottom:2px;}
+.stat-l{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;}
+.modal-foot{padding:13px 20px;border-top:1px solid var(--s3);display:flex;gap:7px;justify-content:flex-end;}
+.mbtn{padding:7px 13px;border-radius:6px;font-size:12px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;border:none;transition:opacity 0.15s;}
+.mbtn-g{background:var(--s2);color:var(--t2);border:1px solid var(--s3);}
+.mbtn-g:hover{color:var(--t1);}
+.mbtn-p{background:var(--amber);color:#000;}
+.mbtn-p:hover{opacity:0.85;}
+.toast{position:fixed;bottom:18px;right:18px;padding:9px 15px;border-radius:7px;font-size:12px;font-weight:500;z-index:999;display:none;animation:tin 0.2s ease;}
+.toast.on{display:block;}
+.toast.ok{background:rgba(34,197,94,0.9);color:#000;}
+.toast.err{background:rgba(239,68,68,0.9);color:#fff;}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.spin{width:13px;height:13px;border:2px solid rgba(0,0,0,0.3);border-top-color:#000;border-radius:50%;animation:rot 0.7s linear infinite;}
+@keyframes rot{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px;}
+
+.new-chat-btn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;background:var(--amber-dim);border:1px solid rgba(245,158,11,0.25);border-radius:7px;color:var(--amber);font-size:12.5px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.15s;margin-bottom:12px;}
+.new-chat-btn:hover{background:rgba(245,158,11,0.2);border-color:var(--amber);}
+.sessions-group{margin-bottom:10px;}
+.sessions-group-lbl{font-size:9.5px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:var(--t3);padding:0 4px;margin-bottom:4px;}
+.session-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:6px;cursor:pointer;transition:all 0.15s;margin-bottom:2px;gap:6px;}
+.session-item:hover{background:var(--s2);}
+.session-item.active{background:var(--s2);border-left:2px solid var(--amber);}
+.session-title{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;transition:color 0.15s;}
+.session-item:hover .session-title,.session-item.active .session-title{color:var(--t1);}
+.session-del{background:none;border:none;color:transparent;font-size:13px;cursor:pointer;padding:2px 4px;border-radius:3px;flex-shrink:0;transition:all 0.15s;}
+.session-item:hover .session-del{color:var(--t3);}
+.session-del:hover{background:var(--s3);color:var(--red) !important;}
+
+/* ══ NEW: Write confirm styles ═══════════════════════════════ */
+.write-preview{align-self:flex-start;max-width:90%;width:100%;}
+.write-preview-card{background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.25);border-left:3px solid var(--red);border-radius:0 10px 10px 10px;padding:16px 18px;}
+.write-preview-title{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.badge-warn{background:rgba(239,68,68,0.12);color:#fca5a5;border:1px solid rgba(239,68,68,0.25);padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;}
+.write-preview-msg{font-size:13px;line-height:1.7;color:var(--t1);margin-bottom:14px;}
+.write-preview-msg strong{color:#fca5a5;}
+.write-confirm-input{display:flex;gap:8px;align-items:center;}
+.write-confirm-field{flex:1;background:var(--s2);border:1px solid rgba(239,68,68,0.3);border-radius:7px;padding:8px 12px;color:var(--t1);font-size:13px;font-family:'Inter',sans-serif;outline:none;}
+.write-confirm-field:focus{border-color:var(--red);box-shadow:0 0 0 2px rgba(239,68,68,0.1);}
+.write-confirm-field::placeholder{color:var(--t3);}
+.btn-confirm{padding:8px 16px;background:var(--red);border:none;border-radius:7px;color:#fff;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:opacity 0.15s;white-space:nowrap;}
+.btn-confirm:hover{opacity:0.85;}
+.btn-confirm:disabled{opacity:0.35;cursor:not-allowed;}
+.btn-cancel-write{padding:8px 12px;background:transparent;border:1px solid var(--s3);border-radius:7px;color:var(--t3);font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.15s;}
+.btn-cancel-write:hover{border-color:var(--b1);color:var(--t1);}
+.write-hint{margin-top:8px;font-size:11px;color:var(--t3);}
+
+/* ══ NEW: Recovery panel styles ══════════════════════════════ */
+.recovery-item{padding:10px 12px;background:var(--s2);border:1px solid var(--s3);border-radius:6px;margin-bottom:6px;cursor:pointer;transition:border-color 0.15s;}
+.recovery-item:hover{border-color:var(--b1);}
+.recovery-id{font-family:var(--mono);font-size:11px;color:var(--amber);margin-bottom:3px;}
+.recovery-meta{font-size:11px;color:var(--t2);margin-bottom:3px;}
+.recovery-expiry{font-size:10px;color:var(--t3);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="logo-row">
+      <div class="logo-gem">CQ</div>
+      <span class="logo-name">Chumma - Query</span>
+    </div>
+    <div class="logo-tag">Ask your database in any language</div>
+  </div>
+
+  <div class="sb-sec" id="sessions-section" style="display:none">
+    <button class="new-chat-btn" onclick="newChat()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Chat
+    </button>
+    <div id="sessions-list"></div>
+  </div>
+
+  <div class="sb-sec">
+    <div class="sb-lbl">AI Provider</div>
+    <div class="f">
+      <label class="f-lbl">Provider</label>
+      <select id="provider" onchange="onProvider()">
+        <optgroup label="Cloud">
+          <option>OpenAI</option>
+          <option>Anthropic (Claude)</option>
+          <option>Google Gemini</option>
+          <option>Mistral AI</option>
+          <option>Groq</option>
+          <option>DeepSeek</option>
+          <option>xAI (Grok)</option>
+          <option>OpenRouter</option>
+          <option>Together AI</option>
+          <option>Fireworks AI</option>
+          <option>Cohere</option>
+        </optgroup>
+        <optgroup label="Enterprise">
+          <option>AWS Bedrock</option>
+          <option>Azure OpenAI</option>
+          <option>Google Vertex AI</option>
+        </optgroup>
+        <optgroup label="Local">
+          <option>Ollama (Local)</option>
+          <option>LM Studio (Local)</option>
+          <option>vLLM (Self-hosted)</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="f" id="key-field">
+      <label class="f-lbl" id="key-lbl">API Key</label>
+      <input type="password" id="api-key" placeholder="Enter your API key" autocomplete="off"/>
+    </div>
+  </div>
+
+  <div class="sb-sec">
+    <div class="sb-lbl">Database</div>
+    <div class="seg">
+      <button class="seg-b on" onclick="setMode('q')">Quick Connect</button>
+      <button class="seg-b" onclick="setMode('m')">Manual</button>
+    </div>
+    <div id="q-mode">
+      <div class="f">
+        <label class="f-lbl">Connection string</label>
+        <input type="password" id="conn-str" placeholder="postgresql://user:pass@host:5432/db" autocomplete="off"/>
+      </div>
+      <button class="exp-btn" onclick="toggleExp(this)">Connection string guide <span>▾</span></button>
+      <div class="exp-body">
+        <p><strong>Format</strong></p>
+        <pre>postgresql://USER:PASS@HOST:5432/DB
+mysql+pymysql://USER:PASS@HOST:3306/DB
+sqlite:///path/to/file.db</pre>
+        <p style="margin-top:8px"><strong>Cloud databases</strong></p>
+        <p>Supabase → Settings → Database → URI</p>
+        <p>Railway → Service → Connect → URL</p>
+        <p>Neon → Dashboard → Connection String</p>
+        <p style="margin-top:8px"><strong>Special characters in password</strong></p>
+        <pre>@ → %40    # → %23    ! → %21</pre>
+        <p style="margin-top:8px"><strong>VPS / Private server</strong></p>
+        <pre>ssh -L 5432:localhost:5432 user@host</pre>
+        <p>Then use localhost as the host.</p>
+      </div>
+    </div>
+    <div id="m-mode" style="display:none">
+      <div class="f">
+        <label class="f-lbl">Database type</label>
+        <select id="db-type" onchange="onDbType()">
+          <option>PostgreSQL</option>
+          <option>MySQL</option>
+          <option>SQLite</option>
+        </select>
+      </div>
+      <div id="m-fields">
+        <div style="display:flex;gap:7px">
+          <div class="f" style="flex:2"><label class="f-lbl">Host</label><input type="text" id="db-host" value="localhost"/></div>
+          <div class="f" style="flex:1"><label class="f-lbl">Port</label><input type="text" id="db-port" value="5432"/></div>
+        </div>
+        <div class="f"><label class="f-lbl">Database name</label><input type="text" id="db-name" placeholder="mydb"/></div>
+        <div class="f"><label class="f-lbl">Username</label><input type="text" id="db-user" placeholder="postgres"/></div>
+        <div class="f"><label class="f-lbl">Password</label><input type="password" id="db-pass"/></div>
+      </div>
+      <div id="m-sqlite" style="display:none">
+        <div class="f"><label class="f-lbl">File path</label><input type="text" id="db-path" placeholder="/path/to/file.db"/></div>
+      </div>
+      <button class="exp-btn" onclick="toggleExp(this)">How to find DB details <span>▾</span></button>
+      <div class="exp-body">
+        <p><strong>On your server</strong></p>
+        <pre>sudo -u postgres psql -c "\l"
+cat /app/.env | grep DATABASE</pre>
+        <p style="margin-top:7px"><strong>Default ports</strong> — PostgreSQL: 5432, MySQL: 3306</p>
+        <p style="margin-top:7px"><strong>On-premise</strong> — ask your DBA for credentials and VPN access.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-sec">
+    <div class="conn-pill" id="c-pill"><div class="dot-live"></div><span id="c-label">Connected</span></div>
+    <div class="tbl-cloud" id="tbl-cloud"></div>
+    <div class="chk-row">
+      <label class="chk-lbl"><input type="checkbox" id="rem-api"/> Save API key</label>
+      <label class="chk-lbl"><input type="checkbox" id="rem-db"/> Save connection</label>
+    </div>
+    <button class="btn-conn" id="conn-btn" onclick="doConnect()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18.364 5.636a9 9 0 010 12.728M15.536 8.464a5 5 0 010 7.072M5.636 5.636a9 9 0 000 12.728M8.464 8.464a5 5 0 000 7.072"/></svg>
+      Connect
+    </button>
+    <button class="btn-ghost" id="disc-btn" onclick="doDisc()" style="display:none">Disconnect</button>
+  </div>
+
+  <div class="sb-foot">
+    Built from Coimbatore, India<br/>
+    <a href="https://github.com/Sriram-Rajendran1/Chumma - Query" target="_blank">github.com / Chumma - Query</a><br/>
+    Open source · MIT
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="tb">
+    <div class="tb-status" id="tb-st">No database connected</div>
+    <div class="tb-actions">
+      <div class="lang-pill" id="lang-pill">EN</div>
+      <button class="tb-btn" onclick="openPanel()">History</button>
+      <button class="tb-btn" onclick="openRecovery()">Recovery</button>
+      <button class="tb-btn" onclick="openModal()">Cache settings</button>
+      <button class="tb-btn" onclick="doClearCache()">Clear cache</button>
+      <button class="tb-btn" onclick="clearChat()">Clear chat</button>
+    </div>
+  </div>
+
+  <div class="welcome" id="welcome">
+    <div class="welcome-badge">
+      <div class="welcome-badge-dot"></div>
+      Multilingual · Any database · No SQL needed
+    </div>
+    <h1>Your database,<br/>in <em>your language</em></h1>
+    <p class="welcome-desc">Ask questions in Tamil, Hindi, English, Thanglish — or any language. Chumma - Query understands and answers in the same language.</p>
+    <div class="lang-showcase">
+      <div class="lang-ex">இன்று எத்தனை orders?</div>
+      <div class="lang-ex">आज कितने orders आए?</div>
+      <div class="lang-ex">How many orders today?</div>
+      <div class="lang-ex">Yenna revenue this week?</div>
+      <div class="lang-ex">¿Cuántos clientes tenemos?</div>
+      <div class="lang-ex">آج کتنے orders آئے؟</div>
+    </div>
+    <div class="steps-row">
+      <div class="step-card"><div class="step-n">Step 1</div><div class="step-t">Choose AI provider and enter your API key</div></div>
+      <div class="step-card"><div class="step-n">Step 2</div><div class="step-t">Connect your database using a connection string</div></div>
+      <div class="step-card"><div class="step-n">Step 3</div><div class="step-t">Ask anything in any language and get instant answers</div></div>
+    </div>
+  </div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="input-zone" id="iz">
+    <div class="input-wrap">
+      <input class="q-input" id="q-in"
+        placeholder="Ask anything — Tamil, Hindi, English, anything..."
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();doQuery()}"/>
+      <button class="send" id="send-btn" onclick="doQuery()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+    <div class="input-hint">Enter to send · <span id="p-hint">OpenAI</span> · ask in any language</div>
+  </div>
+</main>
+
+<!-- HISTORY PANEL -->
+<div class="panel" id="h-panel">
+  <div class="panel-head">
+    <h3>Query history</h3>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="tb-btn" onclick="clearHist()" style="font-size:10px">Clear all</button>
+      <button class="panel-x" onclick="closePanel()">✕</button>
+    </div>
+  </div>
+  <div class="panel-body" id="h-list"></div>
+</div>
+
+<!-- NEW: RECOVERY PANEL -->
+<div class="panel" id="recovery-panel">
+  <div class="panel-head">
+    <h3>Recovery archives</h3>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="tb-btn" onclick="loadArchives()" style="font-size:10px">Refresh</button>
+      <button class="panel-x" onclick="closeRecovery()">✕</button>
+    </div>
+  </div>
+  <div style="padding:10px 10px 0;">
+    <input type="text" id="recovery-search" placeholder="Search by name, email..."
+      style="width:100%;background:var(--s2);border:1px solid var(--s3);border-radius:6px;padding:7px 10px;color:var(--t1);font-size:12px;font-family:'Inter',sans-serif;outline:none;margin-bottom:8px;"
+      oninput="searchArchives(this.value)"/>
+  </div>
+  <div class="panel-body" id="recovery-list">
+    <div class="panel-empty">No archives yet.</div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="settings-bg" onclick="bgClick(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Cache settings</h3>
+      <button class="panel-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sg">
+        <div class="sg-title">General</div>
+        <div class="sr">
+          <div class="sr-info"><div class="sr-lbl">Enable caching</div><div class="sr-desc">Cache results to avoid repeated LLM calls</div></div>
+          <label class="tog"><input type="checkbox" id="s-en" checked/><div class="tog-track"></div><div class="tog-thumb"></div></label>
+        </div>
+        <div class="sr">
+          <div class="sr-info"><div class="sr-lbl">Smart detection</div><div class="sr-desc">Skip cache automatically for real-time queries</div></div>
+          <label class="tog"><input type="checkbox" id="s-sm" checked/><div class="tog-track"></div><div class="tog-thumb"></div></label>
+        </div>
+      </div>
+      <div class="sg">
+        <div class="sg-title">Cache duration</div>
+        <div class="sr">
+          <div class="sr-info"><div class="sr-lbl">General queries</div><div class="sr-desc">e.g. "total customers", "all cooks"</div></div>
+          <div class="n-row"><input type="number" class="n-in" id="s-sh" value="5" min="1" max="1440"/><span class="n-unit">min</span></div>
+        </div>
+        <div class="sr">
+          <div class="sr-info"><div class="sr-lbl">Historical queries</div><div class="sr-desc">e.g. "last month revenue"</div></div>
+          <div class="n-row"><input type="number" class="n-in" id="s-hi" value="60" min="1" max="1440"/><span class="n-unit">min</span></div>
+        </div>
+        <div class="sr">
+          <div class="sr-info"><div class="sr-lbl">Schema queries</div><div class="sr-desc">e.g. "list tables", "show columns"</div></div>
+          <div class="n-row"><input type="number" class="n-in" id="s-st" value="1440" min="1" max="10080"/><span class="n-unit">min</span></div>
+        </div>
+      </div>
+      <div class="sg">
+        <div class="sg-title">Real-time keywords — never cached</div>
+        <div class="sr-desc" style="margin-bottom:8px">Comma-separated. These queries always fetch live data.</div>
+        <textarea class="kw-area" id="s-kw">today, now, current, live, latest, recent, this week, this month, active, ongoing, இன்று, இப்போது, आज, अभी</textarea>
+      </div>
+      <div class="sg">
+        <div class="sg-title">Cache statistics</div>
+        <div class="stats-g">
+          <div class="stat-c"><div class="stat-n" style="color:var(--amber)" id="sa">—</div><div class="stat-l">Active</div></div>
+          <div class="stat-c"><div class="stat-n" style="color:var(--t3)" id="se">—</div><div class="stat-l">Expired</div></div>
+          <div class="stat-c"><div class="stat-n" id="st">—</div><div class="stat-l">Total</div></div>
+        </div>
+        <button class="btn-ghost" style="margin-top:0" onclick="loadStats()">Refresh stats</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="mbtn mbtn-g" onclick="resetSettings()">Reset defaults</button>
+      <button class="mbtn mbtn-p" onclick="applySettings()">Apply & clear cache</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='http://localhost:8000';
+const DEF={en:true,sm:true,sh:5,hi:60,st:1440,kw:'today, now, current, live, latest, recent, this week, this month, active, ongoing, இன்று, இப்போது, आज, अभी'};
+let S={ok:false,conn:'',key:'',prov:'OpenAI',tables:[]};
+
+function $(i){return document.getElementById(i);}
+
+// ── Session Management ─────────────────────────────────────
+function ls(){return JSON.parse(localStorage.getItem('cq')||'{}');}
+function genId(){return 'sess_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);}
+function getSessions(){const d=ls();return d.sessions||[];}
+function getCurrentSessionId(){return sessionStorage.getItem('currentSessionId');}
+function setCurrentSessionId(id){sessionStorage.setItem('currentSessionId',id);}
+function getSession(id){const sessions=getSessions();return sessions.find(s=>s.id===id)||null;}
+
+function createSession(){
+  const id=genId();
+  const session={id,title:'New chat',createdAt:Date.now(),updatedAt:Date.now(),messages:[],connectionStr:S.conn,provider:S.prov};
+  const d=ls();const sessions=d.sessions||[];
+  sessions.unshift(session);d.sessions=sessions.slice(0,50);
+  localStorage.setItem('cq',JSON.stringify(d));setCurrentSessionId(id);return session;
+}
+
+function saveMessageToSession(question,answer,sql){
+  const id=getCurrentSessionId();if(!id)return;
+  const d=ls();const sessions=d.sessions||[];
+  const idx=sessions.findIndex(s=>s.id===id);if(idx===-1)return;
+  sessions[idx].messages.push({role:'user',content:question,time:Date.now()});
+  sessions[idx].messages.push({role:'assistant',content:answer,sql,time:Date.now()});
+  sessions[idx].updatedAt=Date.now();
+  if(sessions[idx].title==='New chat'&&question){sessions[idx].title=question.length>40?question.slice(0,40)+'...':question;}
+  d.sessions=sessions;localStorage.setItem('cq',JSON.stringify(d));renderSessions();
+}
+
+function deleteSession(id,e){
+  e.stopPropagation();const d=ls();
+  d.sessions=(d.sessions||[]).filter(s=>s.id!==id);localStorage.setItem('cq',JSON.stringify(d));
+  if(getCurrentSessionId()===id)newChat();else renderSessions();
+}
+
+function loadSession(id){
+  const session=getSession(id);if(!session)return;
+  setCurrentSessionId(id);renderSessions();$('chat').innerHTML='';
+  const msgs=session.messages||[];
+  if(msgs.length===0){appendAI(`This chat is empty. Ask me anything about your data!`,'',false,'');}
+  else{msgs.forEach(m=>{if(m.role==='user')appendUser(m.content);else appendAI(m.content,m.sql||'',false,'',0,m.content);});}
+}
+
+function newChat(){
+  const session=createSession();renderSessions();$('chat').innerHTML='';
+  if(S.ok){
+    const tid='wc_'+Date.now();appendTyping(tid);
+    fetch(API+'/welcome',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({connection_string:S.conn,api_key:S.key,provider:S.prov})})
+    .then(r=>r.json()).then(async d=>{
+      removeTyping(tid);const wrap=createStreamBubble();const words=d.message.split(' ');let full='';
+      for(const word of words){full+=word+' ';updateStreamBubble(wrap,full);await new Promise(res=>setTimeout(res,25));}
+      wrap.remove();appendAI(d.message,'',false,'',0,'');
+    }).catch(()=>{removeTyping(tid);appendAI('New chat started! Ask me anything about your data.','',false,'');});
+  }
+}
+
+function renderSessions(){
+  const sessions=getSessions();const el=$('sessions-list');if(!el)return;
+  if(!sessions.length){el.innerHTML='';return;}
+  const currentId=getCurrentSessionId();
+  const today=new Date().setHours(0,0,0,0);const yesterday=today-86400000;const week=today-7*86400000;
+  const groups={'Today':[],'Yesterday':[],'Last 7 days':[],'Older':[]};
+  sessions.forEach(s=>{
+    const t=s.updatedAt||s.createdAt;
+    if(t>=today)groups['Today'].push(s);
+    else if(t>=yesterday)groups['Yesterday'].push(s);
+    else if(t>=week)groups['Last 7 days'].push(s);
+    else groups['Older'].push(s);
+  });
+  let html='';
+  for(const [label,items] of Object.entries(groups)){
+    if(!items.length)continue;
+    html+=`<div class="sessions-group"><div class="sessions-group-lbl">${label}</div>`;
+    items.forEach(s=>{
+      const active=s.id===currentId?'active':'';
+      html+=`<div class="session-item ${active}" onclick="loadSession('${s.id}')"><span class="session-title">${escHtml(s.title)}</span><button class="session-del" onclick="deleteSession('${s.id}',event)" title="Delete">✕</button></div>`;
+    });
+    html+='</div>';
+  }
+  el.innerHTML=html;
+}
+
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function lsSet(o){const d=ls();Object.assign(d,o);localStorage.setItem('cq',JSON.stringify(d));}
+
+window.onload=()=>{
+  const d=ls();
+  if(d.apiKey){$('api-key').value=d.apiKey;$('rem-api').checked=true;}
+  if(d.provider){$('provider').value=d.provider;}
+  if(d.connStr){$('conn-str').value=d.connStr;$('rem-db').checked=true;setMode('q');}
+  const cs=d.cs||DEF;
+  $('s-en').checked=cs.en;$('s-sm').checked=cs.sm;
+  $('s-sh').value=cs.sh;$('s-hi').value=cs.hi;$('s-st').value=cs.st;$('s-kw').value=cs.kw;
+  onProvider();
+};
+
+function onProvider(){
+  const p=$('provider').value;const loc=p.includes('Local')||p.includes('Self-hosted');
+  $('key-field').style.display=loc?'none':'block';
+  const lbl={'OpenAI':'OpenAI API key','Anthropic (Claude)':'Anthropic API key','Google Gemini':'Google API key','Mistral AI':'Mistral API key','Groq':'Groq API key','DeepSeek':'DeepSeek API key','xAI (Grok)':'xAI API key','OpenRouter':'OpenRouter API key'};
+  $('key-lbl').textContent=lbl[p]||'API key';$('p-hint').textContent=p;S.prov=p;
+}
+
+function setMode(m){
+  document.querySelectorAll('.seg-b').forEach((b,i)=>b.classList.toggle('on',(m==='q'&&i===0)||(m==='m'&&i===1)));
+  $('q-mode').style.display=m==='q'?'block':'none';$('m-mode').style.display=m==='m'?'block':'none';
+}
+
+function onDbType(){
+  const t=$('db-type').value;
+  $('m-fields').style.display=t==='SQLite'?'none':'block';
+  $('m-sqlite').style.display=t==='SQLite'?'block':'none';
+  $('db-port').value=t==='MySQL'?'3306':'5432';
+}
+
+function buildConn(){
+  const q=document.querySelector('.seg-b.on').textContent.trim()==='Quick Connect';
+  if(q)return $('conn-str').value.trim();
+  const t=$('db-type').value;if(t==='SQLite')return `sqlite:///${$('db-path').value}`;
+  const pw=encodeURIComponent($('db-pass').value);const pfx=t==='MySQL'?'mysql+pymysql':'postgresql';
+  return `${pfx}://${$('db-user').value}:${pw}@${$('db-host').value}:${$('db-port').value}/${$('db-name').value}`;
+}
+
+async function doConnect(){
+  const key=$('api-key').value.trim();const p=$('provider').value;
+  const loc=p.includes('Local')||p.includes('Self-hosted');const conn=buildConn();
+  if(!loc&&!key){toast('Enter your API key','err');return;}
+  if(!conn){toast('Fill in connection details','err');return;}
+  const btn=$('conn-btn');btn.innerHTML='<div class="spin"></div> Connecting';btn.disabled=true;
+  try{
+    const r=await fetch(API+'/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({connection_string:conn,api_key:loc?'local':key,provider:p})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Connection failed');
+    S={ok:true,conn,key:loc?'local':key,prov:p,tables:d.tables||[]};
+    if($('rem-api').checked)lsSet({apiKey:key,provider:p});
+    if($('rem-db').checked)lsSet({connStr:conn});
+    showConn(d.tables);toast('Connected','ok');
+  }catch(e){toast(e.message,'err');btn.innerHTML='Connect';btn.disabled=false;}
+}
+
+async function showConn(tables){
+  $('sessions-section').style.display='block';
+  if(!getCurrentSessionId())createSession();renderSessions();
+  const cp=$('c-pill');cp.classList.add('on');
+  $('c-label').textContent=`${tables.length} table${tables.length!==1?'s':''} accessible`;
+  const tc=$('tbl-cloud');tc.classList.add('on');
+  tc.innerHTML=tables.map(t=>`<div class="tbl-chip">${t}</div>`).join('');
+  $('conn-btn').style.display='none';$('disc-btn').style.display='block';
+  $('welcome').style.display='none';$('chat').classList.add('on');$('iz').classList.add('on');
+  $('tb-st').textContent=`${S.prov}  ·  ${tables.length} tables`;
+  const sessionMsgs=getSession(getCurrentSessionId());
+  const isNewSession=!sessionMsgs||!sessionMsgs.messages||sessionMsgs.messages.length===0;
+  if(isNewSession){
+    const tid='welcome-'+Date.now();appendTyping(tid);
+    try{
+      const r=await fetch(API+'/welcome',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({connection_string:S.conn,api_key:S.key,provider:S.prov})});
+      const d=await r.json();removeTyping(tid);
+      const wrap=createStreamBubble();const words=d.message.split(' ');let full='';
+      for(const word of words){full+=word+' ';updateStreamBubble(wrap,full);await new Promise(res=>setTimeout(res,25));}
+      wrap.remove();appendAI(d.message,'',false,'',0,'');
+    }catch(e){removeTyping(tid);appendAI(`Connected! Found ${tables.length} tables. Ask me anything — in any language.`,'',false,'');}
+  }else{appendAI(`Welcome back! Connected to your database with ${tables.length} tables. What would you like to know?`,'',false,'');}
+}
+
+function doDisc(){
+  S={ok:false,conn:'',key:'',prov:'OpenAI',tables:[]};
+  $('c-pill').classList.remove('on');$('tbl-cloud').classList.remove('on');
+  $('conn-btn').style.display='block';$('conn-btn').innerHTML='Connect';$('conn-btn').disabled=false;
+  $('disc-btn').style.display='none';$('chat').innerHTML='';$('chat').classList.remove('on');
+  $('iz').classList.remove('on');$('welcome').style.display='flex';
+  $('tb-st').textContent='No database connected';$('lang-pill').classList.remove('on');
+  $('sessions-section').style.display='none';sessionStorage.removeItem('currentSessionId');
+}
+
+function detectLang(text){
+  const tamil=/[\u0B80-\u0BFF]/,hindi=/[\u0900-\u097F]/,arabic=/[\u0600-\u06FF]/;
+  const telugu=/[\u0C00-\u0C7F]/,kannada=/[\u0C80-\u0CFF]/,malayalam=/[\u0D00-\u0D7F]/;
+  if(tamil.test(text))return'Tamil';if(hindi.test(text))return'Hindi';
+  if(arabic.test(text))return'Urdu/Arabic';if(telugu.test(text))return'Telugu';
+  if(kannada.test(text))return'Kannada';if(malayalam.test(text))return'Malayalam';
+  if(/[¿¡áéíóúñü]/i.test(text))return'Spanish';if(/[àâçèéêëîïôùûü]/i.test(text))return'French';
+  const tanglish=/\b(enna|yenna|eppo|romba|nalla|inge|anga|vandhuten|sollu|paar|iruka|illa|saapdu)\b/i;
+  if(tanglish.test(text))return'Thanglish';return'EN';
+}
+
+// ── NEW: Write intent keywords (frontend quick-check) ─────────
+const WRITE_PATTERNS=[
+  /\bdelete\b/i,/\bremove\b/i,/\bdrop\b/i,/\btruncate\b/i,
+  /\bupdate\b/i,/\berase\b/i,/\bwipe\b/i,/\bpurge\b/i,
+  /delete\s+pann/i,/நீக்க/i,/हटाओ/i,/डिलीट/i,/மிटाओ/i
+];
+
+// ── NEW: Pending write state ───────────────────────────────────
+let _pendingWrite=null;
+
+async function doQuery(bypass=false){
+  const q=$('q-in').value.trim();
+  if(!q||!S.ok)return;
+  $('q-in').value='';$('send-btn').disabled=true;
+
+  const lang=detectLang(q);
+  const lp=$('lang-pill');lp.textContent=lang;lp.classList.add('on');
+
+  appendUser(q);
+
+  // ── NEW: Check write intent first ─────────────────────────
+  const isWrite=WRITE_PATTERNS.some(p=>p.test(q));
+  if(isWrite){
+    const tid='t'+Date.now();appendTyping(tid);
+    try{
+      const r=await fetch(API+'/write/preview',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({question:q,connection_string:S.conn,api_key:S.key,provider:S.prov})
+      });
+      const d=await r.json();removeTyping(tid);
+      if(!d.is_write){
+        // Backend says not actually a write — fall through to normal
+        $('send-btn').disabled=false;
+        runNormalQuery(q,bypass);
+        return;
+      }
+      appendWritePreview(d,q);
+      $('send-btn').disabled=false;
+      return;
+    }catch(e){
+      removeTyping(tid);appendErr('Write preview failed: '+e.message);
+      $('send-btn').disabled=false;return;
+    }
+  }
+
+  runNormalQuery(q,bypass);
+}
+
+// ── Normal read query (unchanged logic, just extracted) ────────
+async function runNormalQuery(q,bypass=false){
+  const tid='t'+Date.now();appendTyping(tid);
+  try{
+    const res=await fetch(API+'/query/stream',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:q,connection_string:S.conn,api_key:S.key,provider:S.prov,bypass_cache:bypass,stream:true})
+    });
+    if(!res.ok){const err=await res.json();throw new Error(err.detail||'Query failed');}
+    const reader=res.body.getReader();const decoder=new TextDecoder();
+    let streamDiv=null,fullAnswer='',finalData=null;
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      const chunk=decoder.decode(value);const lines=chunk.split('\n');
+      for(const line of lines){
+        if(!line.startsWith('data:'))continue;
+        const jsonStr=line.slice(5).trim();if(!jsonStr)continue;
+        try{
+          const data=JSON.parse(jsonStr);
+          if(data.type==='cached'){removeTyping(tid);appendAI(data.data.answer,data.data.sql,true,data.data.query_type,data.data.cache_age_seconds,q);saveHist(q,data.data.answer,data.data.sql);break;}
+          if(data.type==='token'){if(!streamDiv){removeTyping(tid);streamDiv=createStreamBubble();}fullAnswer+=data.token;updateStreamBubble(streamDiv,fullAnswer);}
+          if(data.type==='done'){finalData=data;if(streamDiv){streamDiv.remove();streamDiv=null;}removeTyping(tid);appendAI(data.answer,data.sql,false,data.query_type,0,q);saveHist(q,data.answer,data.sql);}
+          if(data.type==='error'){removeTyping(tid);if(streamDiv)streamDiv.remove();appendErr(data.error);}
+        }catch(parseErr){}
+      }
+    }
+  }catch(e){removeTyping(tid);appendErr(e.message);}
+  $('send-btn').disabled=false;$('q-in').focus();
+}
+
+// ── NEW: Write preview bubble ──────────────────────────────────
+function appendWritePreview(data,originalQuestion){
+  _pendingWrite={...data,originalQuestion};
+  const c=$('chat');const wrap=document.createElement('div');
+  wrap.className='msg-wrap write-preview';wrap.id='write-preview-card';
+  const msgFmt=(data.message||'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  const confirmKw=data.confirm_keyword||'YES';
+  const isLarge=(data.count||0)>100;
+  wrap.innerHTML=`
+    <div class="write-preview-card">
+      <div class="write-preview-title">
+        <span class="ai-name">Chumma - Query</span>
+        <span class="badge-warn">⚠️ ${(data.intent||'WRITE').toUpperCase()} OPERATION</span>
+      </div>
+      <div class="write-preview-msg">${msgFmt}</div>
+      ${data.requires_confirm?`
+        <div class="write-confirm-input">
+          <input class="write-confirm-field" id="confirm-input"
+            placeholder='Type "${confirmKw}" to confirm'
+            oninput="onConfirmInput(this.value)"
+            onkeydown="if(event.key==='Enter')submitConfirm()"/>
+          <button class="btn-confirm" id="confirm-btn" onclick="submitConfirm()" disabled>
+            ${isLarge?'⚠️ Execute':'✓ Confirm'}
+          </button>
+          <button class="btn-cancel-write" onclick="cancelWrite()">Cancel</button>
+        </div>
+        <div class="write-hint">Type <strong>${confirmKw}</strong> exactly to proceed</div>
+      `:''}
+    </div>`;
+  c.appendChild(wrap);c.scrollTop=c.scrollHeight;
+  setTimeout(()=>{const inp=$('confirm-input');if(inp)inp.focus();},100);
+}
+
+function onConfirmInput(val){
+  const kw=_pendingWrite?.confirm_keyword||'YES';
+  const btn=$('confirm-btn');if(btn)btn.disabled=val.trim().toUpperCase()!==kw.toUpperCase();
+}
+
+async function submitConfirm(){
+  if(!_pendingWrite)return;
+  const kw=_pendingWrite.confirm_keyword||'YES';
+  const inp=$('confirm-input');
+  if(!inp||inp.value.trim().toUpperCase()!==kw.toUpperCase()){
+    inp.style.borderColor='var(--red)';setTimeout(()=>inp.style.borderColor='',1000);return;
+  }
+  const btn=$('confirm-btn');if(btn){btn.disabled=true;btn.textContent='Executing...';}
+  try{
+    const r=await fetch(API+'/write/confirm',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        connection_string:S.conn,
+        pending_sql:_pendingWrite.pending_sql,
+        preview_rows:_pendingWrite.all_rows||[],
+        table:_pendingWrite.table||'',
+        columns:_pendingWrite.columns||[],
+        intent:_pendingWrite.intent||'delete'
+      })
+    });
+    const d=await r.json();
+    const card=$('write-preview-card');if(card)card.remove();
+    const msg=d.success?d.message:`❌ Failed: ${d.error}`;
+    appendAI(msg,'',false,'',0,'');
+    saveHist(_pendingWrite.originalQuestion||'Write op',msg,_pendingWrite.pending_sql||'');
+    if(d.archive_id)toast(`Archived as ${d.archive_id} — recoverable 90 days`,'ok');
+    _pendingWrite=null;
+  }catch(e){appendErr('Execute failed: '+e.message);_pendingWrite=null;}
+}
+
+function cancelWrite(){
+  const card=$('write-preview-card');if(card)card.remove();_pendingWrite=null;
+  appendAI('Write operation cancelled. Nothing was changed.','',false,'',0,'');
+}
+
+// ── NEW: Recovery panel ────────────────────────────────────────
+function openRecovery(){$('recovery-panel').classList.add('on');loadArchives();}
+function closeRecovery(){$('recovery-panel').classList.remove('on');}
+
+async function loadArchives(){
+  try{
+    const r=await fetch(API+'/archives');const d=await r.json();
+    renderArchives(d.archives||[]);
+  }catch(e){$('recovery-list').innerHTML='<div class="panel-empty">Could not load archives.</div>';}
+}
+
+async function searchArchives(q){
+  if(!q){loadArchives();return;}
+  try{
+    const r=await fetch(API+'/archives/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
+    const d=await r.json();renderArchives(d.archives||[]);
+  }catch{}
+}
+
+function renderArchives(archives){
+  const el=$('recovery-list');
+  if(!archives.length){el.innerHTML='<div class="panel-empty">No archives found.</div>';return;}
+  el.innerHTML=archives.map(a=>`
+    <div class="recovery-item" onclick="previewRestore('${a.archive_id}')">
+      <div class="recovery-id">${a.archive_id}</div>
+      <div class="recovery-meta">Table: <strong>${a.table}</strong> · ${a.row_count} rows</div>
+      <div class="recovery-expiry">Expires in ${a.days_left} day${a.days_left!==1?'s':''}</div>
+    </div>`).join('');
+}
+
+async function previewRestore(archiveId){
+  closeRecovery();
+  const tid='t'+Date.now();appendTyping(tid);
+  try{
+    const r=await fetch(API+`/archives/${archiveId}/preview`);
+    const d=await r.json();removeTyping(tid);
+    const c=$('chat');const wrap=document.createElement('div');
+    wrap.className='msg-wrap write-preview';wrap.id='restore-preview-card';
+    const msgFmt=(d.message||'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    wrap.innerHTML=`
+      <div class="write-preview-card" style="border-left-color:var(--green);background:rgba(34,197,94,0.05);border-color:rgba(34,197,94,0.2);">
+        <div class="write-preview-title">
+          <span class="ai-name">Chumma - Query</span>
+          <span class="badge-warn" style="background:rgba(34,197,94,0.1);color:var(--green);border-color:rgba(34,197,94,0.25)">↩ RESTORE</span>
+        </div>
+        <div class="write-preview-msg" style="color:var(--t1)">${msgFmt}</div>
+        <div class="write-confirm-input">
+          <input class="write-confirm-field" id="restore-input" placeholder='Type "RESTORE" to confirm'
+            oninput="onRestoreInput(this.value)"
+            onkeydown="if(event.key==='Enter')submitRestore('${archiveId}')"/>
+          <button class="btn-confirm" id="restore-btn" onclick="submitRestore('${archiveId}')" disabled
+            style="background:var(--green);color:#000">↩ Restore</button>
+          <button class="btn-cancel-write" onclick="cancelRestore()">Cancel</button>
+        </div>
+        <div class="write-hint">Type <strong>RESTORE</strong> to bring these records back</div>
+      </div>`;
+    c.appendChild(wrap);c.scrollTop=c.scrollHeight;
+    setTimeout(()=>{const inp=$('restore-input');if(inp)inp.focus();},100);
+  }catch(e){removeTyping(tid);appendErr('Preview failed: '+e.message);}
+}
+
+function onRestoreInput(val){
+  const btn=$('restore-btn');if(btn)btn.disabled=val.trim().toUpperCase()!=='RESTORE';
+}
+
+async function submitRestore(archiveId){
+  const inp=$('restore-input');
+  if(!inp||inp.value.trim().toUpperCase()!=='RESTORE'){
+    inp.style.borderColor='var(--red)';setTimeout(()=>inp.style.borderColor='',1000);return;
+  }
+  const btn=$('restore-btn');if(btn){btn.disabled=true;btn.textContent='Restoring...';}
+  try{
+    const r=await fetch(API+`/archives/${archiveId}/restore`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({archive_id:archiveId,connection_string:S.conn})
+    });
+    const d=await r.json();
+    const card=$('restore-preview-card');if(card)card.remove();
+    appendAI(d.message||'Restore complete.','',false,'',0,'');
+    toast('Restore complete!','ok');
+  }catch(e){appendErr('Restore failed: '+e.message);}
+}
+
+function cancelRestore(){const card=$('restore-preview-card');if(card)card.remove();}
+
+// ── Existing functions (unchanged) ─────────────────────────────
+function createStreamBubble(){
+  const c=$('chat');const wrap=document.createElement('div');wrap.className='msg-wrap';
+  wrap.innerHTML=`<div class="msg-a"><div class="msg-a-top"><span class="ai-name">Chumma - Query</span><span class="badge badge-live" style="animation:liveblink 1s infinite">Typing</span></div><div class="msg-a-body stream-body"></div></div>`;
+  c.appendChild(wrap);c.scrollTop=c.scrollHeight;return wrap;
+}
+function updateStreamBubble(wrap,text){const body=wrap.querySelector('.stream-body');if(body){body.textContent=text;$('chat').scrollTop=$('chat').scrollHeight;}}
+function doRefresh(q){$('q-in').value=q;doQuery(true);}
+function appendUser(t){const c=$('chat'),d=document.createElement('div');d.className='msg-wrap';d.innerHTML=`<div class="msg-u">${esc(t)}</div>`;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function appendAI(ans,sql,fromCache,qtype,age,question){
+  const c=$('chat'),d=document.createElement('div');d.className='msg-wrap';
+  const fmt=(ans||'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/`(.*?)`/g,`<code style="font-family:var(--mono);font-size:11px;background:var(--amber-dim);padding:1px 5px;border-radius:3px;color:var(--amber2)">$1</code>`).replace(/\n/g,'<br>');
+  let badge='';
+  if(fromCache){const a=age<60?`${age}s`:` ${Math.floor(age/60)}m`;const eq=(question||'').replace(/'/g,"\\'");badge=`<span class="badge badge-cache">Cached ${a} ago</span><button class="refresh-btn" onclick="doRefresh('${eq}')">→ fetch live</button>`;}
+  else if(qtype==='realtime'){badge=`<span class="badge badge-live">Live</span>`;}
+  else if(qtype==='short'){badge=`<span class="badge badge-short">Cached 5 min</span>`;}
+  let sqlHtml='';
+  if(sql){
+    const es=sql.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$/g,'\\$');
+    const sqlId='sql_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+    sqlHtml=`<button class="sql-toggle" onclick="toggleSql('${sqlId}',this)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>View SQL</button><div class="sql-wrap" id="${sqlId}"><div class="sql-top"><span class="sql-lang">SQL</span><button class="copy-btn" onclick="copySql(this,\`${es}\`)">Copy</button></div><div class="sql-code">${hlSql(sql)}</div></div>`;
+  }
+  d.innerHTML=`<div class="msg-a"><div class="msg-a-top"><span class="ai-name">Chumma - Query</span>${badge}</div><div class="msg-a-body">${fmt}${sqlHtml}</div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function appendErr(msg){const c=$('chat'),d=document.createElement('div');d.className='msg-wrap msg-err';d.innerHTML=`<div class="msg-a"><div class="msg-a-body">${esc(msg)}</div></div>`;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function appendTyping(id){const c=$('chat'),d=document.createElement('div');d.className='msg-wrap';d.id=id;d.innerHTML=`<div class="typing"><div class="t-dots"><span></span><span></span><span></span></div><span class="t-txt">Querying database</span></div>`;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function removeTyping(id){const e=$(id);if(e)e.remove();}
+function clearChat(){$('chat').innerHTML='';}
+function saveHist(q,a,sql){const d=ls();const h=d.history||[];h.unshift({time:new Date().toLocaleString(),q,a,sql});d.history=h.slice(0,50);localStorage.setItem('cq',JSON.stringify(d));renderHistPanel();saveMessageToSession(q,a,sql);}
+function getHist(){return(ls().history||[]);}
+function renderHistPanel(){const h=getHist();const el=$('h-list');if(!h.length){el.innerHTML='<div class="panel-empty">No queries yet.</div>';return;}el.innerHTML=h.map((e,i)=>`<div class="h-item" onclick="loadHist(${i})"><div class="h-time">${e.time}</div><div class="h-q">${esc(e.q)}</div><div class="h-a">${esc(e.a||'')}</div></div>`).join('');}
+function loadHist(i){const e=getHist()[i];if(!e||!S.ok)return;appendUser(e.q);appendAI(e.a,e.sql,false,'',0,e.q);closePanel();}
+function clearHist(){const d=ls();d.history=[];localStorage.setItem('cq',JSON.stringify(d));renderHistPanel();toast('History cleared','ok');}
+async function doClearCache(){try{await fetch(API+'/cache/invalidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({connection_string:S.conn||null})});toast('Cache cleared','ok');}catch{toast('Could not clear cache','err');}}
+async function loadStats(){try{const r=await fetch(API+'/cache/stats');const d=await r.json();$('sa').textContent=d.active_entries;$('se').textContent=d.expired_entries;$('st').textContent=d.total_entries;}catch{$('sa').textContent=$('se').textContent=$('st').textContent='—';}}
+function saveSettings(){const s={en:$('s-en').checked,sm:$('s-sm').checked,sh:+$('s-sh').value||5,hi:+$('s-hi').value||60,st:+$('s-st').value||1440,kw:$('s-kw').value};lsSet({cs:s});return s;}
+function resetSettings(){lsSet({cs:DEF});$('s-en').checked=DEF.en;$('s-sm').checked=DEF.sm;$('s-sh').value=DEF.sh;$('s-hi').value=DEF.hi;$('s-st').value=DEF.st;$('s-kw').value=DEF.kw;toast('Reset to defaults','ok');}
+async function applySettings(){const s=saveSettings();try{await fetch(API+'/cache/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ttl_short:s.sh*60,ttl_historical:s.hi*60,ttl_static:s.st*60,cache_enabled:s.en,realtime_keywords:s.kw.split(',').map(k=>k.trim()).filter(Boolean)})});}catch{}await doClearCache();closeModal();toast('Settings applied','ok');}
+function openPanel(){$('h-panel').classList.add('on');renderHistPanel();}
+function closePanel(){$('h-panel').classList.remove('on');}
+function openModal(){$('settings-bg').classList.add('on');loadStats();}
+function closeModal(){$('settings-bg').classList.remove('on');}
+function bgClick(e){if(e.target===$('settings-bg'))closeModal();}
+function toggleExp(btn){btn.classList.toggle('on');btn.nextElementSibling.classList.toggle('on');btn.querySelector('span').textContent=btn.classList.contains('on')?'▴':'▾';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function hlSql(sql){const kws=['SELECT','FROM','WHERE','JOIN','LEFT','RIGHT','INNER','OUTER','ON','GROUP BY','ORDER BY','HAVING','LIMIT','OFFSET','AND','OR','NOT','IN','IS','NULL','AS','DISTINCT','COUNT','SUM','AVG','MAX','MIN','LIKE','BETWEEN','CASE','WHEN','THEN','ELSE','END','WITH','UNION','ALL','INSERT','UPDATE','DELETE'];let r=esc(sql);kws.forEach(k=>{r=r.replace(new RegExp(`\\b${k}\\b`,'gi'),`<span class="kw">${k}</span>`);});r=r.replace(/'([^']*)'/g,`<span class="str">'$1'</span>`);r=r.replace(/\b(\d+)\b/g,`<span class="num">$1</span>`);return r;}
+function copySql(btn,sql){navigator.clipboard.writeText(sql);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',2000);}
+function toggleSql(id,btn){const el=document.getElementById(id);if(!el)return;el.classList.toggle('show');btn.classList.toggle('open');btn.childNodes[1].textContent=el.classList.contains('show')?'Hide SQL':'View SQL';}
+function toast(msg,type){const t=$('toast');t.textContent=msg;t.className=`toast on ${type}`;setTimeout(()=>t.className='toast',2800);}
+</script>
+</body>
+</html>
